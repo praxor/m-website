@@ -1,51 +1,73 @@
-﻿import { loadMusicPlaylist } from './music-library';
+import { loadMusicPlaylist } from './music-library';
+import { CREDITS_END_SECONDS } from '../data/credits';
 import type { AchievementId } from '../data/achievements';
-import { CHANGE_EVENT, getAchievements, prefersReducedMotion, recordArtworkView, recordCreditsWatched, unlockAchievement } from './site-state';
+import { CHANGE_EVENT, getAchievements, prefersReducedMotion, recordCreditsWatched, unlockAchievement } from './site-state';
 
 const FLYING_PRAXOR_ACHIEVEMENT: AchievementId = 'creditsFlyingPraxor';
-const SCROLL_DURATION_MS = 78_000;
-const ENDING_FADE_MS = 5_000;
-const MUSIC_FADE_START_MS = 77_000;
-const MUSIC_STOP_MS = 82_000;
+const ENDING_GLIDE_SECONDS = 5;
+const FADE_SECONDS = 5;
 const AUDIO_VOLUME = .72;
-const FLYBY_DURATION_MS = 3_300;
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const randomBetween = (min: number, max: number) => min + Math.random() * (max - min);
+const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
 
 export const initializeCreditsSequence = (baseUrl: string) => {
   const screen = document.querySelector<HTMLElement>('[data-credits-screen]');
-  const viewport = screen?.querySelector<HTMLElement>('[data-credits-viewport]');
-  const roll = screen?.querySelector<HTMLElement>('[data-credits-roll]');
-  const ending = screen?.querySelector<HTMLElement>('[data-credits-ending]');
-  const controls = screen?.querySelector<HTMLElement>('[data-credits-controls]');
-  const closeButton = screen?.querySelector<HTMLButtonElement>('[data-credits-close]');
-  const muteButton = screen?.querySelector<HTMLButtonElement>('[data-credits-mute]');
-  const muteMark = screen?.querySelector<SVGElement>('[data-mute-mark]');
-  const startAudioButton = screen?.querySelector<HTMLButtonElement>('[data-credits-audio-start]');
-  const returnButton = screen?.querySelector<HTMLButtonElement>('[data-credits-return]');
-  const flyingPraxor = screen?.querySelector<HTMLButtonElement>('[data-flying-praxor]');
-  const creditsAudio = screen?.querySelector<HTMLAudioElement>('[data-credits-audio]');
-  const blocks = screen ? Array.from(screen.querySelectorAll<HTMLElement>('[data-credit-block]')) : [];
-  if (!screen || !viewport || !roll || !ending || !controls || !closeButton || !muteButton || !muteMark || !startAudioButton || !returnButton || !flyingPraxor || !creditsAudio || !blocks.length || screen.dataset.initialized === 'true') return;
+  if (!screen || screen.dataset.initialized === 'true') return;
   screen.dataset.initialized = 'true';
+  const find = <T extends Element = HTMLElement>(name: string) => screen.querySelector<T>(`[data-${name}]`)!;
+  const viewport = find('credits-viewport');
+  const ending = find('credits-ending');
+  const controls = find('credits-controls');
+  const closeButton = find<HTMLButtonElement>('credits-close');
+  const muteButton = find<HTMLButtonElement>('credits-mute');
+  const startButton = find<HTMLButtonElement>('credits-start');
+  const endPanel = find('credits-end');
+  const againButton = find<HTMLButtonElement>('credits-again');
+  const returnButton = find<HTMLButtonElement>('credits-return');
+  const progressBar = find('credits-progress');
+  const timeLabel = find('credits-time');
+  const flyingPraxor = find<HTMLButtonElement>('flying-praxor');
+  const creditsAudio = find<HTMLAudioElement>('credits-audio');
+  const wire = find('praxor-wire');
+  const loot = find('praxor-loot');
+  const ghosts = Array.from(screen.querySelectorAll<HTMLImageElement>('[data-praxor-ghost]'));
+  const scenes = Array.from(screen.querySelectorAll<HTMLElement>('[data-start]'));
 
   const lifecycle = new AbortController();
   const { signal } = lifecycle;
   const reducedMotion = prefersReducedMotion();
+  const cameo = document.querySelector<HTMLElement>('[data-cameo]');
+
+  // Each alt character rolls a height, speed and rest once per visit, then sticks with them.
+  const hop = (image: HTMLElement) => {
+    const height = randomBetween(8, 30);
+    const air = randomBetween(260, 800);
+    const total = air + randomBetween(0, 600);
+    image.animate(
+      [
+        { offset: 0, transform: 'translateY(0)', easing: 'ease-out' },
+        { offset: air / 2 / total, transform: `translateY(-${height}px)`, easing: 'ease-in' },
+        { offset: air / total, transform: 'translateY(0)' },
+        { offset: 1, transform: 'translateY(0)' },
+      ],
+      { duration: total, delay: -randomBetween(0, total), iterations: Infinity },
+    );
+  };
+  if (!reducedMotion) {
+    document.querySelectorAll<HTMLElement>('.lineup .cast-card img').forEach(hop);
+  }
   let controlsTimer = 0;
   let flybyTimer = 0;
-  let presentationFrame = 0;
-  let reducedMotionTimer = 0;
   let flybyFrame = 0;
-  let screenAnimation: Animation | null = null;
-  let artworkObserver: IntersectionObserver | null = null;
-  let presentationStartedAt = 0;
-  let isEnding = false;
+  let presentationFrame = 0;
+  let startedAt = 0;
+  let started = false;
+  let useSongClock = false;
   let isLeaving = false;
   let isCleaningUp = false;
-  let creditsCompletionCounted = false;
-  let audioStartTask: Promise<boolean> | null = null;
+  let counted = false;
 
   const revealControls = () => {
     if (signal.aborted) return;
@@ -56,13 +78,22 @@ export const initializeCreditsSequence = (baseUrl: string) => {
     }, 4200);
   };
 
+  // The name he is currently running off with, if any.
+  let stolen: HTMLElement | null = null;
+
   const hideFlyingPraxor = () => {
+    if (stolen) stolen.style.visibility = '';
+    stolen = null;
+    loot.hidden = true;
     if (flybyFrame) cancelAnimationFrame(flybyFrame);
     flybyFrame = 0;
     flyingPraxor.hidden = true;
     flyingPraxor.disabled = true;
     flyingPraxor.dataset.visible = 'false';
     flyingPraxor.setAttribute('aria-hidden', 'true');
+    viewport.style.transform = '';
+    wire.hidden = true;
+    ghosts.forEach((ghost) => { ghost.hidden = true; });
   };
 
   const cleanup = () => {
@@ -71,13 +102,9 @@ export const initializeCreditsSequence = (baseUrl: string) => {
     lifecycle.abort();
     window.clearTimeout(controlsTimer);
     window.clearTimeout(flybyTimer);
-    window.clearTimeout(reducedMotionTimer);
     if (presentationFrame) cancelAnimationFrame(presentationFrame);
-    artworkObserver?.disconnect();
     hideFlyingPraxor();
-    if (!isLeaving) screenAnimation?.cancel();
     creditsAudio.pause();
-    creditsAudio.volume = AUDIO_VOLUME;
     creditsAudio.removeAttribute('src');
     creditsAudio.load();
   };
@@ -86,194 +113,282 @@ export const initializeCreditsSequence = (baseUrl: string) => {
     if (isLeaving || signal.aborted) return;
     isLeaving = true;
     const referrer = document.referrer;
-    const navigate = () => {
-      cleanup();
-      if (referrer && new URL(referrer).origin === window.location.origin && window.history.length > 1) window.history.back();
-      else window.location.assign(baseUrl);
-    };
-    if (reducedMotion) return navigate();
-    screenAnimation?.cancel();
-    screenAnimation = screen.animate([
-      { opacity: 1, transform: 'scale(1)' },
-      { opacity: 0, transform: 'scale(.985)' },
-    ], { duration: 420, easing: 'ease-in', fill: 'forwards' });
-    void screenAnimation.finished.catch(() => undefined).then(navigate);
-  };
-
-  const revealReturnButton = () => {
-    if (signal.aborted) return;
-    returnButton.hidden = false;
-    requestAnimationFrame(() => returnButton.setAttribute('data-visible', 'true'));
-  };
-
-  const handleActivity = () => {
-    revealControls();
+    cleanup();
+    if (referrer && new URL(referrer).origin === window.location.origin && window.history.length > 1) window.history.back();
+    else window.location.assign(baseUrl);
   };
 
   const isFlybySuppressed = () => getAchievements().some((achievement) => achievement.id === FLYING_PRAXOR_ACHIEVEMENT && achievement.unlocked);
 
-  const showFlyingPraxor = () => {
+  // One catch game is picked each time the credits open: wire, dash, toss or thief.
+  const showFlyingPraxor = (retry?: 'thief') => {
     if (isFlybySuppressed() || signal.aborted || isLeaving) return;
     const bounds = viewport.getBoundingClientRect();
-    const spriteWidth = flyingPraxor.getBoundingClientRect().width || 112;
-    const spriteHeight = flyingPraxor.getBoundingClientRect().height || spriteWidth;
+    flyingPraxor.hidden = false;
+    const size = flyingPraxor.getBoundingClientRect().width || 112;
     const fromLeft = Math.random() < .5;
     const direction = fromLeft ? 1 : -1;
-    const trail = flyingPraxor.querySelector<HTMLElement>('.flying-praxor-trail');
-    const targetX = randomBetween(24, Math.max(25, bounds.width - spriteWidth - 24));
-    const targetY = randomBetween(bounds.height * .32, bounds.height * .6);
-    const startX = fromLeft ? -spriteWidth - 20 : bounds.width + 20;
-    const enterDuration = 1100;
-    const holdDuration = 900;
-    const fallDuration = FLYBY_DURATION_MS - enterDuration - holdDuration;
+    const startX = fromLeft ? -size : bounds.width;
+    const endX = fromLeft ? bounds.width : -size;
+    const floorY = bounds.height - size - 6;
+    const games = ['wire', 'dash', 'toss', 'thief'] as const;
+    const game = retry ?? games[Math.floor(Math.random() * games.length)];
+    // The thief needs a name near the middle of the screen to steal.
+    let target: HTMLElement | undefined;
+    if (game === 'thief' && !reducedMotion) {
+      const names = Array.from(screen.querySelectorAll<HTMLElement>('[data-active="true"] dd, [data-active="true"] li')).filter((name) => {
+        const rect = name.getBoundingClientRect();
+        return rect.top > bounds.height * .35 && rect.top < bounds.height * .75;
+      });
+      target = names[Math.floor(Math.random() * names.length)];
+      if (!target) {
+        flyingPraxor.hidden = true;
+        flybyTimer = window.setTimeout(() => showFlyingPraxor('thief'), 500);
+        return;
+      }
+    }
+    const textRect = () => {
+      const range = document.createRange();
+      range.selectNodeContents(target!);
+      return range.getBoundingClientRect();
+    };
+    let grabX = 0;
+    let grabY = 0;
+    const duration = { wire: 4_500, dash: 2_600, toss: 4_400, thief: 4_600 }[game];
+    const exit = Math.random() < .5 ? -1 : 1;
     const startedAt = performance.now();
-    flyingPraxor.hidden = false;
-    flyingPraxor.disabled = false;
+    const history: { at: number; x: number; y: number; turn: number }[] = [];
+    const catImage = flyingPraxor.querySelector('img')!;
+    ghosts.forEach((ghost) => { ghost.src = catImage.src; ghost.style.width = `${size}px`; });
+
+    const setClickable = (clickable: boolean) => {
+      flyingPraxor.disabled = !clickable;
+      flyingPraxor.style.pointerEvents = clickable ? 'auto' : 'none';
+    };
+    const place = (x: number, y: number, turn: number, scaleX = 1, scaleY = 1) => {
+      flyingPraxor.style.transform = `translate3d(${x}px,${y}px,0) rotate(${turn}deg) scale(${scaleX},${scaleY})`;
+    };
+
     flyingPraxor.style.left = '0px';
     flyingPraxor.style.top = '0px';
+    flyingPraxor.style.opacity = '1';
     flyingPraxor.style.visibility = 'visible';
-    flyingPraxor.style.pointerEvents = 'auto';
     flyingPraxor.dataset.visible = 'true';
     flyingPraxor.setAttribute('aria-hidden', 'false');
-    const setTrail = (vx: number, vy: number) => {
-      if (!trail) return;
-      const speed = Math.hypot(vx, vy);
-      trail.style.width = `${clamp(speed * .35, 0, 520)}px`;
-      trail.style.opacity = String(clamp(speed / 900, 0, 1));
-      trail.style.transform = `translateY(-50%) rotate(${Math.atan2(-vy, -vx)}rad)`;
-    };
-    setTrail(0, 0);
+
     if (reducedMotion) {
-      flyingPraxor.style.opacity = '1';
-      flyingPraxor.style.transform = `translate3d(${targetX}px,${targetY}px,0)`;
-      flybyTimer = window.setTimeout(hideFlyingPraxor, FLYBY_DURATION_MS);
+      place(randomBetween(16, bounds.width - size - 16), floorY, 0);
+      setClickable(true);
+      flybyTimer = window.setTimeout(hideFlyingPraxor, 3_300);
       return;
     }
-    let lastX = startX;
-    let lastY = targetY;
-    let lastT = startedAt;
-    const stepFlyby = (timestamp: number) => {
+
+    const step = (timestamp: number) => {
       if (signal.aborted || isFlybySuppressed()) return hideFlyingPraxor();
-      const elapsed = timestamp - startedAt;
-      let x = targetX;
-      let y = targetY;
-      let opacity = 1;
-      if (elapsed < enterDuration) {
-        const progress = elapsed / enterDuration;
-        const eased = 1 - (1 - progress) ** 3;
-        x = startX + (targetX - startX) * eased;
-      } else if (elapsed >= enterDuration + holdDuration) {
-        const progress = clamp((elapsed - enterDuration - holdDuration) / fallDuration, 0, 1);
-        x += direction * 72 * progress;
-        y += (bounds.height + spriteHeight - targetY) * progress * progress;
-        opacity = 1 - clamp((progress - .68) / .32, 0, 1);
+      const t = timestamp - startedAt;
+      const part = (from: number, to: number) => clamp((t - from) / (to - from), 0, 1);
+      let x = startX;
+      let y = floorY;
+      let turn = 0;
+      let scaleX = 1;
+      let scaleY = 1;
+      let clickable = true;
+      let ghostStrength = 0;
+      let shake = 0;
+
+      if (game === 'wire') {
+        // Reeled across the top: catch him before he leaves.
+        x = startX + (endX - startX) * part(0, duration);
+        y = bounds.height * .16 + Math.sin(t / 300) * 10;
+        turn = Math.sin(t / 240) * 16;
+      } else if (game === 'dash') {
+        // Zooms across with afterimages.
+        x = startX + (endX - startX) * part(0, duration);
+        y = bounds.height * .48 + Math.sin(t / 210) * bounds.height * .18;
+        turn = Math.cos(t / 210) * 14;
+        ghostStrength = .4;
+      } else if (game === 'toss') {
+        // Hurled in from off screen, slams the far wall, barrels down, then rocks back and rolls away.
+        const wallX = fromLeft ? bounds.width - size : 0;
+        const wallY = bounds.height * .34;
+        const floorX = clamp(wallX - direction * size * 1.6, 0, bounds.width - size);
+        clickable = t >= 1_500 && t < 3_150;
+        if (t < 450) {
+          const p = part(0, 450) ** 1.6;
+          const fromX = startX - direction * size * 2;
+          x = fromX + (wallX - fromX) * p;
+          y = bounds.height * .48 + (wallY - bounds.height * .48) * p;
+          turn = direction * 900 * p;
+          scaleX = 1 + .25 * p;
+          scaleY = 1 - .15 * p;
+          ghostStrength = .3;
+        } else if (t < 700) {
+          const hit = Math.sin(part(450, 700) * Math.PI) * .65;
+          scaleX = 1 - hit;
+          scaleY = 1 + hit * .8;
+          x = wallX + direction * size * hit / 2;
+          y = wallY;
+          shake = 18 * (1 - part(450, 700));
+        } else if (t < 1_500) {
+          const p = part(700, 1_500);
+          x = wallX + (floorX - wallX) * p;
+          y = wallY + (floorY - wallY) * p * p - Math.sin(p * Math.PI) * bounds.height * .14;
+          turn = -direction * 1_080 * p;
+          ghostStrength = .2;
+        } else {
+          x = floorX;
+          y = floorY;
+          const landing = Math.sin(part(1_500, 1_750) * Math.PI) * .45;
+          scaleX = 1 + landing;
+          scaleY = 1 - landing;
+          y += size * landing / 2;
+          if (t < 1_750) shake = 10 * (1 - part(1_500, 1_750));
+          // A little rock the wrong way, then off he rolls.
+          const rock = Math.sin(part(2_800, 3_150) * Math.PI);
+          x -= exit * size * .3 * rock;
+          turn = -exit * 24 * rock;
+          if (t >= 3_150) {
+            const offX = exit > 0 ? bounds.width + size : -size * 2;
+            x = floorX + (offX - floorX) * part(3_150, duration) ** 1.7;
+            turn = (x - floorX) / (size / 2) * 180 / Math.PI;
+          }
+        }
+      } else if (target) {
+        // Hops in, snatches a name off the roll and runs away with it.
+        clickable = t >= 900;
+        if (t < 1_700) {
+          const rect = textRect();
+          grabX = rect.left + rect.width / 2 - size / 2;
+          grabY = rect.top + rect.height / 2 - size * .72;
+          const p = part(0, 900);
+          x = startX + (grabX - startX) * p;
+          y = grabY - Math.abs(Math.sin(p * Math.PI * 3)) * size * .5;
+          const snatch = Math.sin(part(900, 1_200) * Math.PI) * .3;
+          scaleX = 1 + snatch;
+          scaleY = 1 - snatch;
+          turn = t >= 1_200 ? direction * Math.sin(part(1_200, 1_700) * Math.PI * 2) * 12 : 0;
+        } else {
+          const p = part(1_700, duration);
+          x = grabX + (endX + direction * size - grabX) * p ** 1.3;
+          y = grabY - Math.abs(Math.sin(t / 120)) * size * .18;
+          turn = direction * 10;
+        }
+        if (t >= 900) {
+          if (!stolen) {
+            stolen = target;
+            loot.textContent = target.textContent;
+            loot.hidden = false;
+            target.style.visibility = 'hidden';
+          }
+          loot.style.left = `${x + size / 2}px`;
+          loot.style.top = `${y + size * .72}px`;
+        }
       }
-      const dt = Math.max(timestamp - lastT, 1) / 1000;
-      setTrail((x - lastX) / dt, (y - lastY) / dt);
-      lastX = x;
-      lastY = y;
-      lastT = timestamp;
-      flyingPraxor.style.opacity = String(opacity);
-      flyingPraxor.style.transform = `translate3d(${x}px,${y}px,0)`;
-      if (elapsed >= FLYBY_DURATION_MS) return hideFlyingPraxor();
-      flybyFrame = requestAnimationFrame(stepFlyby);
+
+      viewport.style.transform = shake ? `translate3d(${Math.sin(t / 14) * shake}px,${Math.cos(t / 11) * shake * .6}px,0)` : '';
+      setClickable(clickable);
+      place(x, y, turn, scaleX, scaleY);
+
+      wire.hidden = game !== 'wire';
+      if (game === 'wire') {
+        wire.style.opacity = '1';
+        wire.style.left = `${x + size / 2}px`;
+        wire.style.height = `${y + size * .15}px`;
+      }
+
+      history.unshift({ at: t, x, y, turn });
+      history.length = Math.min(history.length, 60);
+      // Short stop-motion afterimages: they jump every few frames and never stretch far from him.
+      const cut = Math.floor(t / 60) * 60;
+      ghosts.forEach((ghost, index) => {
+        const past = history.find((entry) => entry.at <= cut - index * 40);
+        ghost.hidden = !ghostStrength || !past;
+        if (!past) return;
+        const reach = (index + 1) * 20;
+        const distance = Math.hypot(past.x - x, past.y - y);
+        const scale = distance > reach ? reach / distance : 1;
+        ghost.style.opacity = String(Math.max(ghostStrength, .35) * (1 - index * .28));
+        ghost.style.transform = `translate3d(${x + (past.x - x) * scale}px,${y + (past.y - y) * scale}px,0) rotate(${past.turn}deg)`;
+      });
+
+      if (t >= duration) {
+        stolen = null; // He got away, so the name stays missing.
+        return hideFlyingPraxor();
+      }
+      flybyFrame = requestAnimationFrame(step);
     };
-    flybyFrame = requestAnimationFrame(stepFlyby);
+    step(startedAt);
   };
 
-  const startCreditsMusic = (): Promise<boolean> => {
-    if (audioStartTask) return audioStartTask;
-    audioStartTask = (async () => {
-      try {
-        const playlist = await loadMusicPlaylist(`${baseUrl}musicplayer/playlists/all.json`);
-        if (signal.aborted || isEnding || isLeaving) return false;
-        const track = playlist.tracks?.find((candidate) => candidate.title?.toLowerCase().includes('oyasumi'));
-        if (!track?.src) throw new Error('Oyasumi was not found in the music library.');
-        creditsAudio.src = new URL(track.src, document.baseURI).href;
-        creditsAudio.volume = AUDIO_VOLUME;
-        creditsAudio.load();
-        await creditsAudio.play();
-        startAudioButton.hidden = true;
-        return true;
-      } catch {
-        if (!signal.aborted && !isEnding && !isLeaving) startAudioButton.hidden = false;
-        return false;
-      }
-    })();
-    void audioStartTask.then((started) => { if (!started) audioStartTask = null; });
-    return audioStartTask;
-  };
-
-  const updatePresentation = (timestamp: number) => {
+  // Everything on screen is worked out from the song's timestamp, so it can't drift.
+  const update = () => {
     if (signal.aborted || isLeaving) return;
-    const elapsed = Math.max(0, timestamp - presentationStartedAt);
-    const progress = clamp(elapsed / SCROLL_DURATION_MS, 0, 1);
-    if (!reducedMotion) {
-      const finalY = viewport.clientHeight / 2 - ending.offsetTop - ending.offsetHeight / 2;
-      const y = viewport.clientHeight + (finalY - viewport.clientHeight) * progress;
-      roll.style.transform = `translate3d(0,${y}px,0)`;
-    }
+    const time = useSongClock ? creditsAudio.currentTime : (performance.now() - startedAt) / 1000;
+    let active = 0;
+    scenes.forEach((scene, index) => { if (time >= Number(scene.dataset.start)) active = index; });
+    scenes.forEach((scene, index) => { scene.dataset.active = String(index === active); });
+    if (cameo) cameo.hidden = time < Number(cameo.dataset.at);
 
-    const endingProgress = reducedMotion ? Number(elapsed >= SCROLL_DURATION_MS) : clamp((elapsed - (SCROLL_DURATION_MS - ENDING_FADE_MS)) / ENDING_FADE_MS, 0, 1);
-    ending.style.opacity = String(1 - endingProgress);
-    if (elapsed >= SCROLL_DURATION_MS && !creditsCompletionCounted) {
-      creditsCompletionCounted = true;
+    const glide = reducedMotion ? 1 : clamp((time - (CREDITS_END_SECONDS - ENDING_GLIDE_SECONDS)) / ENDING_GLIDE_SECONDS, 0, 1);
+    const fade = clamp((time - CREDITS_END_SECONDS) / FADE_SECONDS, 0, 1);
+    ending.style.transform = `translateY(${(1 - glide) * viewport.clientHeight * .6}px)`;
+    ending.style.opacity = String(1 - fade);
+    creditsAudio.volume = AUDIO_VOLUME * (1 - fade);
+    progressBar.style.width = `${clamp(time / CREDITS_END_SECONDS, 0, 1) * 100}%`;
+    timeLabel.textContent = `${clock(Math.min(time, CREDITS_END_SECONDS))} / ${clock(CREDITS_END_SECONDS)}`;
+
+    if (time >= CREDITS_END_SECONDS && !counted) {
+      counted = true;
       recordCreditsWatched();
     }
-    if (elapsed >= MUSIC_FADE_START_MS) {
-      isEnding = true;
-      startAudioButton.hidden = true;
-      if (creditsAudio.src && !creditsAudio.paused) {
-        creditsAudio.volume = AUDIO_VOLUME * (1 - clamp((elapsed - MUSIC_FADE_START_MS) / (MUSIC_STOP_MS - MUSIC_FADE_START_MS), 0, 1));
-      }
-    }
-    if (elapsed >= MUSIC_STOP_MS) {
-      if (!creditsAudio.paused) creditsAudio.pause();
-      creditsAudio.volume = AUDIO_VOLUME;
-      presentationFrame = 0;
-      reducedMotionTimer = 0;
-      revealReturnButton();
+    if (fade >= 1) {
+      creditsAudio.pause();
+      hideFlyingPraxor();
+      window.clearTimeout(flybyTimer);
+      endPanel.hidden = false;
       return;
     }
-    if (reducedMotion) reducedMotionTimer = window.setTimeout(() => updatePresentation(performance.now()), 120);
-    else presentationFrame = requestAnimationFrame(updatePresentation);
+    presentationFrame = requestAnimationFrame(update);
   };
 
-  artworkObserver = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting || entry.intersectionRatio < .8) return;
-      const block = entry.target as HTMLElement;
-      block.classList.add('is-visible');
-      block.querySelectorAll<HTMLElement>('[data-credit-art]').forEach((art) => art.classList.add('is-visible'));
-      artworkObserver?.unobserve(block);
-    });
-  }, { root: viewport, threshold: [.8] });
-  blocks.forEach((block) => artworkObserver?.observe(block));
-  if (reducedMotion) {
-    blocks.forEach((block) => {
-      block.classList.add('is-visible');
-      block.querySelectorAll<HTMLElement>('[data-credit-art]').forEach((art) => art.classList.add('is-visible'));
-    });
-    viewport.style.overflowY = 'auto';
-    roll.style.position = 'relative';
-    roll.style.transform = 'none';
-  }
+  const begin = (withSong: boolean) => {
+    if (started || signal.aborted) return;
+    started = true;
+    useSongClock = withSong;
+    startButton.hidden = true;
+    startedAt = performance.now();
+    flybyTimer = window.setTimeout(showFlyingPraxor, randomBetween(24_000, 52_000));
+    update();
+  };
 
-  screen.addEventListener('pointermove', handleActivity, { passive: true, signal });
-  screen.addEventListener('touchmove', handleActivity, { passive: true, signal });
+  const loadSong = async () => {
+    const playlist = await loadMusicPlaylist(`${baseUrl}musicplayer/playlists/all.json`);
+    const track = playlist.tracks?.find((candidate) => candidate.title?.toLowerCase().includes('oyasumi'));
+    if (!track?.src) throw new Error('Oyasumi was not found in the music library.');
+    creditsAudio.src = new URL(track.src, document.baseURI).href;
+    creditsAudio.volume = AUDIO_VOLUME;
+  };
+
+  const startShow = async () => {
+    try {
+      await creditsAudio.play();
+      begin(true);
+    } catch (error) {
+      // Autoplay blocked: wait for a press so the song and scenes start together.
+      if ((error as DOMException)?.name === 'NotAllowedError') startButton.hidden = false;
+      else begin(false);
+    }
+  };
+
+  screen.addEventListener('pointermove', revealControls, { passive: true, signal });
   screen.addEventListener('touchstart', revealControls, { passive: true, signal });
   document.addEventListener('keydown', (event) => {
-    handleActivity();
+    revealControls();
     if (event.key === 'Escape') {
       event.preventDefault();
       leaveCredits();
     }
   }, { capture: true, signal });
-  screen.addEventListener('click', (event) => {
-    const target = event.target as Element;
-    const creditsArtwork = target.closest<HTMLElement>('[data-credits-art]');
-    if (creditsArtwork) recordArtworkView('credits', creditsArtwork.dataset.creditsArt || '');
-  }, { signal });
   flyingPraxor.addEventListener('click', (event) => {
     event.preventDefault();
     event.stopPropagation();
@@ -283,27 +398,18 @@ export const initializeCreditsSequence = (baseUrl: string) => {
     if (isFlybySuppressed()) hideFlyingPraxor();
   }, { signal });
   closeButton.addEventListener('click', leaveCredits, { signal });
+  returnButton.addEventListener('click', leaveCredits, { signal });
+  againButton.addEventListener('click', () => window.location.reload(), { signal });
+  startButton.addEventListener('click', () => void startShow(), { signal });
   muteButton.addEventListener('click', () => {
     creditsAudio.muted = !creditsAudio.muted;
     muteButton.setAttribute('aria-pressed', String(creditsAudio.muted));
     muteButton.setAttribute('aria-label', creditsAudio.muted ? 'Unmute credits audio' : 'Mute credits audio');
-    muteButton.title = creditsAudio.muted ? 'Unmute credits audio' : 'Mute credits audio';
-    muteMark.style.display = creditsAudio.muted ? 'block' : 'none';
+    muteButton.title = muteButton.getAttribute('aria-label')!;
     revealControls();
   }, { signal });
-  startAudioButton.addEventListener('click', () => { revealControls(); void startCreditsMusic(); }, { signal });
-  returnButton.addEventListener('click', leaveCredits, { signal });
   document.addEventListener('astro:before-swap', cleanup, { once: true, signal });
 
-  if (!reducedMotion) {
-    screenAnimation = screen.animate([
-      { opacity: 0, transform: 'scale(1.015)' },
-      { opacity: 1, transform: 'scale(1)' },
-    ], { duration: 560, easing: 'cubic-bezier(.2,.8,.2,1)' });
-  }
-  controlsTimer = window.setTimeout(revealControls, 900);
-  presentationStartedAt = performance.now();
-  flybyTimer = window.setTimeout(showFlyingPraxor, randomBetween(24_000, 52_000));
-  void startCreditsMusic();
-  updatePresentation(presentationStartedAt);
+  revealControls();
+  loadSong().then(startShow, () => begin(false));
 };

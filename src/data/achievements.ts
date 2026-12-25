@@ -165,7 +165,7 @@ export const achievements = {
 	},
 	creditsFlyingPraxor: {
 		name: 'IS THAT A FUCKING BIRD-',
-		description: 'Click on the flying praxor with a trail in the credits.',
+		description: 'Click on the flying praxor in the credits.',
 		secret: true,
 	},
 	futureMysterySettingUnlock: {
