@@ -47,6 +47,10 @@ const postIds = JSON.stringify(await getVisiblePostIds()).replace(
       href="https://fonts.googleapis.com/css2?family=Creepster&display=swap"
       rel="stylesheet"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&display=swap"
+      rel="stylesheet"
+    />
     <link rel="icon" href="/favicon.ico" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content={Astro.url.href} />
@@ -123,6 +127,219 @@ const postIds = JSON.stringify(await getVisiblePostIds()).replace(
       })();
     </script>
     <ClientRouter />
+    <script is:inline>
+      // Christmas fade: 5s red, 5s to green, 5s green, 5s back.
+      if (!window.christmasFade) {
+        window.christmasFade = setInterval(function () {
+          var r = document.documentElement;
+          if (r.dataset.siteTheme !== "christmas" || r.dataset.reducedMotion === "true") {
+            r.style.removeProperty("--christmas-cycle");
+            return;
+          }
+          var t = (Date.now() % 20000) / 5000;
+          var mix = t < 1 ? 0 : t < 2 ? t - 1 : t < 3 ? 1 : 4 - t;
+          mix = mix * mix * (3 - 2 * mix);
+          var from = [199, 47, 63];
+          var to = [47, 191, 98];
+          var color = "rgb(" + from.map(function (v, i) {
+            return Math.round(v + (to[i] - v) * mix);
+          }).join(", ") + ")";
+          if (r.style.getPropertyValue("--christmas-cycle") !== color) {
+            r.style.setProperty("--christmas-cycle", color);
+          }
+        }, 50);
+      }
+    </script>
+    <script is:inline>
+      // Scared cursors: three frames at 4 fps. Reduced Motion keeps the first frame.
+      if (!window.cursorFrames) {
+        "christmas curse amoled halloween berhian toohi-ian macintoshing true-fr praxor-pop mr-cake cult matrix rainbow".split(" ").forEach(function (name) {
+          ["", "-hover", "-click", "-hold"].forEach(function (state) {
+            ["", "-1", "-2"].forEach(function (frame) {
+              new Image().src = "/media/cursors/" + name + state + frame + ".svg";
+            });
+          });
+        });
+        var cursorStep = 0;
+        window.cursorFrames = setInterval(function () {
+          var r = document.documentElement;
+          cursorStep = r.dataset.reducedMotion === "true" ? 0 : (cursorStep + 1) % 3;
+          r.dataset.cursorFrame = cursorStep;
+        }, 250);
+      }
+    </script>
+    <script is:inline>
+      // Rainbow theme: spinning star crumbs flung off behind the cursor. Off with Reduced Motion.
+      if (!window.starTrail) {
+        window.starTrail = (function () {
+          var colors = ["#ff3b30", "#ff9f0a", "#ffd60a", "#32d74b", "#0a84ff", "#bf5af2"];
+          var root = document.documentElement;
+          var canvas = document.createElement("canvas");
+          canvas.setAttribute("aria-hidden", "true");
+          canvas.style.cssText = "position:fixed;left:0;top:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483647";
+          var stars = [], count = 0, frame = 0, last = null;
+          function on() {
+            return root.dataset.siteTheme === "rainbow" && root.dataset.reducedMotion !== "true";
+          }
+          function draw() {
+            var x = canvas.getContext("2d");
+            x.clearRect(0, 0, canvas.width, canvas.height);
+            var now = performance.now();
+            stars = on() ? stars.filter(function (s) { return now - s.born < 500; }) : [];
+            stars.forEach(function (s) {
+              var age = (now - s.born) / 500;
+              var r = 6 * (1 - age) + 0.5;
+              var ease = age * (2 - age);
+              var px = s.x + s.dx * ease, py = s.y + s.dy * ease;
+              var turn = s.angle + s.spin * age;
+              x.fillStyle = s.color;
+              x.beginPath();
+              for (var i = 0; i < 10; i++) {
+                var angle = turn + (i * Math.PI) / 5, d = i % 2 ? r * 0.45 : r;
+                x.lineTo(px + Math.sin(angle) * d, py - Math.cos(angle) * d);
+              }
+              x.fill();
+            });
+            if (stars.length) frame = requestAnimationFrame(draw);
+            else { frame = 0; canvas.remove(); }
+          }
+          addEventListener("pointermove", function (event) {
+            if (event.pointerType === "touch" || !on()) return;
+            if (last && Math.hypot(event.clientX - last.x, event.clientY - last.y) < 14) return;
+            // Fling each star back the way the mouse came, within a wide random spread.
+            var back = last ? Math.atan2(last.y - event.clientY, last.x - event.clientX) : Math.random() * 2 * Math.PI;
+            var heading = back + (Math.random() - 0.5) * 2.4;
+            var reach = 20 + Math.random() * 30;
+            last = { x: event.clientX, y: event.clientY };
+            stars.push({
+              x: last.x + 6, y: last.y + 10,
+              dx: Math.cos(heading) * reach, dy: Math.sin(heading) * reach,
+              angle: Math.random() * 2 * Math.PI,
+              spin: (Math.random() - 0.5) * 8,
+              born: performance.now(), color: colors[count++ % 6]
+            });
+            if (!canvas.isConnected) {
+              canvas.width = innerWidth;
+              canvas.height = innerHeight;
+              root.appendChild(canvas);
+            }
+            if (!frame) frame = requestAnimationFrame(draw);
+          }, { passive: true });
+          return true;
+        })();
+      }
+    </script>
+    <style is:inline>
+      /* Same plain look as the /discord redirect page. */
+      .preloader {
+        position: fixed;
+        inset: 0;
+        z-index: 2147483647;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: #000;
+        color: #777;
+        font-family: monospace;
+      }
+      .preloader-row { display: flex; align-items: center; gap: 10px; }
+      .preloader-track {
+        width: min(7.5cm, 60vw);
+        height: 6px;
+        border-radius: 999px;
+        overflow: hidden;
+        background: #141414;
+      }
+      .preloader-fill {
+        width: 0;
+        height: 100%;
+        border-radius: inherit;
+        background: #333;
+        transition: width 0.15s;
+      }
+      .preloader-count { min-width: 6ch; font-size: 11px; color: #555; }
+      .preloader-skip {
+        background: none;
+        border: 0;
+        padding: 6px 10px;
+        color: #666;
+        font: 12px monospace;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      .preloader-skip:hover, .preloader-skip:focus-visible { color: #aaa; }
+    </style>
+    <script is:inline>
+      // Once per tab: cover the page until its images, fonts and cursors are ready (5s at most).
+      (function () {
+        if (window.preloaded) return;
+        window.preloaded = true;
+        try {
+          if (sessionStorage.getItem("preloaded")) return;
+        } catch (e) {}
+        var root = document.documentElement;
+        var screen = document.createElement("div");
+        screen.className = "preloader";
+        screen.innerHTML =
+          '<div>loading...</div><div class="preloader-row">' +
+          '<div class="preloader-track"><div class="preloader-fill"></div></div>' +
+          '<span class="preloader-count"></span></div>' +
+          '<button type="button" class="preloader-skip">skip</button>';
+        root.appendChild(screen);
+        var fill = screen.querySelector(".preloader-fill");
+        var counter = screen.querySelector(".preloader-count");
+        var done = function () {
+          screen.remove();
+          try {
+            sessionStorage.setItem("preloaded", "1");
+          } catch (e) {}
+        };
+        var cap = setTimeout(done, 5000);
+        screen.querySelector(".preloader-skip").addEventListener("click", done);
+
+        var start = function () {
+          var assets = [document.fonts.ready];
+          var theme = root.dataset.siteTheme;
+          if (theme && theme.indexOf("praxorian") !== 0) {
+            ["", "-hover", "-click", "-hold"].forEach(function (state) {
+              var image = new Image();
+              image.src = "/media/cursors/" + theme + state + ".svg";
+              assets.push(image.decode());
+            });
+          }
+          Array.prototype.forEach.call(document.images, function (image) {
+            if (image.loading === "lazy" || !image.getAttribute("src")) return;
+            assets.push(new Promise(function (resolve) {
+              if (image.complete) return resolve();
+              image.addEventListener("load", resolve, { once: true });
+              image.addEventListener("error", resolve, { once: true });
+            }));
+          });
+          var loaded = 0;
+          var show = function () {
+            counter.textContent = loaded + "/" + assets.length;
+            fill.style.width = (loaded / assets.length) * 100 + "%";
+          };
+          var tick = function () {
+            loaded++;
+            show();
+            if (loaded === assets.length) {
+              clearTimeout(cap);
+              setTimeout(done, 250);
+            }
+          };
+          show();
+          assets.forEach(function (asset) { asset.then(tick, tick); });
+        };
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", start, { once: true });
+        } else {
+          start();
+        }
+      })();
+    </script>
   </head>
   <body class={bodyClass}>
     <AnnouncementStrip />

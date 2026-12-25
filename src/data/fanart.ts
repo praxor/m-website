@@ -30,7 +30,7 @@ export const fanartOptions: FanartImage[] = [
   { number: 18, src: '/media/fanart/fanart18.jpg', width: 3060, height: 4080, artist: 'null', caption: 'Quite the calm sketch for our \'Dead man in hollow arms\'.', cSlug: 'praxor-v2' },
   { number: 19, src: '/media/fanart/fanart19.png', width: 3072, height: 3072, artist: 'mcpattychon', caption: 'Evidence of mcpatty locking in.', cSlug: 'praxor-v2' },
   { number: 20, src: '/media/fanart/fanart20.png', width: 1024, height: 894, artist: 'null', caption: 'I don\'t mean to glaze insanely, but SWEET MOTHER OF PEARL I was not expecting this from her.', cSlug: 'praxor-v2' },
-  { number: 21, src: '/media/fanart/fanart21.png', width: 2048, height: 2048, artist: 'bibiipusheen.', caption: 'Chibi version of praxor!V2. Why did I get blushed twice in a row?', cSlug: 'praxor-v2' },
+  { number: 21, src: '/media/fanart/fanart21.png', width: 2048, height: 2048, artist: 'bibi', caption: 'Chibi version of praxor!V2. Why did I get blushed twice in a row?', cSlug: 'praxor-v2' },
   { number: 22, src: '/media/fanart/fanart22.png', width: 2048, height: 2048, artist: 'sillysatorugojo_', caption: 'He is justice. He is truth.', cSlug: 'pubbly' },
   { number: 23, src: '/media/fanart/fanart23.jpg', width: 2160, height: 2880, artist: 'enaxie', caption: '\"this is my impression of him\" Hell yeah man.', cSlug: 'pubbly' },
   { number: 24, src: '/media/fanart/fanart24.png', width: 219, height: 232, artist: 'toohi', caption: 'lil guy', cSlug: 'praxor-v2' },
@@ -39,6 +39,12 @@ export const fanartOptions: FanartImage[] = [
   { number: 27, src: '/media/fanart/fanart27.png', width: 579, height: 569, artist: 'thatonedude7637', caption: '"praxor cat" ', cSlug: 'the-praxor-cat' },
   { number: 28, src: '/media/fanart/fanart28.png', width: 870, height: 1024, artist: 'null', caption: 'Flesh man himself. Better than fentanyl or whatever.', cSlug: 'curse' },
   { number: 29, src: '/media/fanart/fanart29.png', width: 2464, height: 2413, artist: 'luvhwngry', caption: 'hey this guy kinda looks familiar!', cSlug: ['praxor-v1', 'prophet'] },
+  { number: 30, src: '/media/fanart/fanart30.png', width: 870, height: 1024, artist: 'null', cSlug: ['the-praxor-cat', 'axis'] },
+  { number: 31, src: '/media/fanart/fanart31.png', width: 2048, height: 2048, artist: 'bibi', cSlug: 'pubbly' },
+  { number: 32, src: '/media/fanart/fanart32.png', width: 1280, height: 800, artist: 'null', cSlug: 'praxor-v2' },
+  { number: 33, src: '/media/fanart/fanart33.png', width: 1280, height: 800, artist: 'null', cSlug: 'praxor-irl' },
+  { number: 34, src: '/media/fanart/fanart34.png', width: 1280, height: 1022, artist: 'null', cSlug: 'detective-white' },
+  { number: 35, src: '/media/fanart/fanart35.png', width: 4000, height: 5000, artist: 'ku2uko', cSlug: 'the-praxor-cat' },
 ];
 
 export const fanartByNumber = new Map(fanartOptions.map((image) => [image.number, image]));

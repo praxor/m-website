@@ -262,6 +262,14 @@ export const achievements = {
 		permanent: true,
 		onDate: { month: 10, day: 31 },
 	},
+	merryChristmas: {
+		name: 'Merry Christmas!',
+		description: 'Visit the website on Christmas (December 25th).',
+		category: 'permanent',
+		secret: false,
+		permanent: true,
+		onDate: { month: 12, day: 25 },
+	},
 } as const satisfies Record<string, AchievementDefinition>;
 
 export type AchievementId = keyof typeof achievements;

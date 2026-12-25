@@ -9,8 +9,8 @@ const announcement: {
 } = {
   noContent: false,
   type: "info",
-  title: "SERVER IS OPEN!",
-  message: "You can now freely join my Discord server! If you know how to find it, duh.",
+  title: "HAPPY HOLIDAYS!",
+  message: "I hope you all are having a wonderful Christmas. If you don't like Christmas, that's okay too. I hope you have a good day regardless.",
 };
 
 const typeLabels: Record<AnnouncementType, string> = {
@@ -62,8 +62,8 @@ const typeLabels: Record<AnnouncementType, string> = {
     width: 100%;
     overflow: hidden;
     visibility: hidden;
-    background-color: #54b6e4 !important;
-    color: #000 !important;
+    background-color: var(--announcement-info-bg, #54b6e4) !important;
+    color: var(--announcement-info-text, #000) !important;
     font-family:
       ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
       monospace !important;
@@ -72,10 +72,12 @@ const typeLabels: Record<AnnouncementType, string> = {
       visibility 0s linear 0.24s;
   }
   .announcement-strip[data-type="important"] {
-    background-color: #f3ce45 !important;
+    background-color: var(--announcement-important-bg, #f3ce45) !important;
+    color: var(--announcement-important-text, #000) !important;
   }
   .announcement-strip[data-type="info"] {
-    background-color: #54b6e4 !important;
+    background-color: var(--announcement-info-bg, #54b6e4) !important;
+    color: var(--announcement-info-text, #000) !important;
   }
   .announcement-strip[data-visible="true"] {
     grid-template-rows: minmax(0, 1fr);
@@ -128,7 +130,7 @@ const typeLabels: Record<AnnouncementType, string> = {
     gap: 12px;
     height: 24px;
     padding-right: 72px;
-    color: #000 !important;
+    color: inherit !important;
     font:
       600 11px/1 ui-monospace,
       SFMono-Regular,
@@ -140,7 +142,7 @@ const typeLabels: Record<AnnouncementType, string> = {
     white-space: nowrap;
   }
   .announcement-copy > * {
-    color: #000 !important;
+    color: inherit !important;
     font-family:
       ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
       monospace !important;

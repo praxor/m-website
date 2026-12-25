@@ -30,7 +30,7 @@ import Icon from "./Icon.astro";
         <div class="sm-info-layout">
           <div class="sm-info-controls">
             <p class="sm-info-intro">Site stats</p>
-            <dl class="sm-info-stats" data-info-stats></dl>
+            <div class="sm-info-stats" data-info-stats></div>
           </div>
           <div class="sm-info-stage" data-info-stage>
             <span class="sm-info-shadow" data-info-shadow aria-hidden="true"></span>
@@ -1473,6 +1473,41 @@ import Icon from "./Icon.astro";
       max-width: 98px;
     }
   }
+  /* Grouped stats: two columns, with Settings-xor in his own third one. */
+  .sm-info-layout {
+    grid-template-columns: minmax(0, 1fr) 150px;
+    gap: 16px;
+  }
+  .sm-info-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 16px;
+  }
+  .sm-info-group + .sm-info-group {
+    margin-top: 12px;
+  }
+  .sm-info-group h3 {
+    margin: 0 0 2px;
+    color: var(--accent);
+    font-size: 0.76rem;
+  }
+  .sm-info-group dl {
+    margin: 0;
+  }
+  @media (max-width: 520px) {
+    .sm-info-layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .sm-info-stats {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .sm-info-stage {
+      order: -1;
+      place-items: center;
+      padding-right: 0;
+    }
+  }
 </style>
 
 <script>
@@ -2144,35 +2179,65 @@ import Icon from "./Icon.astro";
         const remainder = total % 60;
         return hours ? `${hours}h ${minutes}m` : minutes ? `${minutes}m ${remainder}s` : `${remainder}s`;
       };
-      const rows: [string, string][] = [
-        ["Time on website", formatTime(stats.activeSeconds)],
-        ["Time on website (Idle)", formatTime(stats.idleSeconds)],
-        ["Posts clicked", stats.postsClicked.toLocaleString()],
-        ["Pages visited", stats.pagesVisited.toLocaleString()],
-        ["Minutes of music listened", `${(stats.musicListenedSeconds / 60).toFixed(1)} min`],
-        ["Songs played", stats.songsPlayed.toLocaleString()],
-        ["Times visited", stats.siteVisits.toLocaleString()],
-        ["Plinko rounds played", stats.plinkoRoundsPlayed.toLocaleString()],
-        ["Plinko resets", stats.plinkoResets.toLocaleString()],
-        ["Plinko rounds played in PEM", stats.plinkoRoundsPlayedInPEM.toLocaleString()],
-        ["Highest Plinko score", stats.highestPlinkoScore.toLocaleString()],
-        ["Total Plinko score", stats.totalPlinkoScore.toLocaleString()],
-        ["Favorite page", stats.favoritePage],
-        ["Favorite character", stats.favoriteCharacter],
-        ["Times clicked on Settings-xor", stats.settingsClicks.toLocaleString()],
-        ["Cats exploded", stats.catsExploded.toLocaleString()],
-        ["Times watched credits", stats.timesWatchedCredits.toLocaleString()],
+      const count = (n: number) => n.toLocaleString();
+      // Listed column by column: Site and Music on the left, Plinko and Silly on the right.
+      const columns: [string, [string, string][]][][] = [
+        [
+          ["Site", [
+            ["Time active", formatTime(stats.activeSeconds)],
+            ["Time idle", formatTime(stats.idleSeconds)],
+            ["Times visited", count(stats.siteVisits)],
+            ["Pages visited", count(stats.pagesVisited)],
+            ["Posts clicked", count(stats.postsClicked)],
+            ["Favorite page", stats.favoritePage],
+          ]],
+          ["Music", [
+            ["Minutes listened", (stats.musicListenedSeconds / 60).toFixed(1)],
+            ["Songs played", count(stats.songsPlayed)],
+          ]],
+        ],
+        [
+          ["Plinko", [
+            ["Rounds (in PEM)", `${count(stats.plinkoRoundsPlayed)} (${count(stats.plinkoRoundsPlayedInPEM)})`],
+            ["Highest score", count(stats.highestPlinkoScore)],
+            ["Total score", count(stats.totalPlinkoScore)],
+            ["Resets", count(stats.plinkoResets)],
+          ]],
+          ["Silly", [
+            ["Favorite character", stats.favoriteCharacter],
+            ["Settings-xor clicks", count(stats.settingsClicks)],
+            ["Cats exploded", count(stats.catsExploded)],
+            ["Credits watched", count(stats.timesWatchedCredits)],
+          ]],
+        ],
       ];
       infoStats.replaceChildren(
-        ...rows.map(([label, value]) => {
-          const row = document.createElement("div");
-          row.className = "sm-info-stat";
-          const name = document.createElement("dt");
-          name.textContent = label;
-          const count = document.createElement("dd");
-          count.textContent = value;
-          row.append(name, count);
-          return row;
+        ...columns.map((groups) => {
+          const column = document.createElement("div");
+          column.append(
+            ...groups.map(([title, rows]) => {
+              const group = document.createElement("section");
+              group.className = "sm-info-group";
+              const heading = document.createElement("h3");
+              heading.textContent = title;
+              const list = document.createElement("dl");
+              list.append(
+                ...rows.map(([label, value]) => {
+                  const row = document.createElement("div");
+                  row.className = "sm-info-stat";
+                  const name = document.createElement("dt");
+                  name.textContent = label;
+                  const number = document.createElement("dd");
+                  number.textContent = value;
+                  row.append(name, number);
+                  return row;
+                }),
+              );
+              group.append(heading, list);
+              return group;
+            }),
+          );
+          return column;
         }),
       );
     };

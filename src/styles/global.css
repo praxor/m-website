@@ -72,6 +72,11 @@
   inherits: true;
   initial-value: rgba(74, 16, 205, 0.08);
 }
+@property --christmas-cycle {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #c72f3f;
+}
 
 /* Base document and page layout */
 html,
@@ -851,6 +856,256 @@ a:focus-visible {
 }
 :root[data-site-theme="halloween"] body .hero-lead {
   font-size: clamp(0.92rem, 3vw, 1.15rem);
+}
+:root[data-site-theme="christmas"],
+:root[data-force-theme="true"][data-site-theme="christmas"] *,
+:root .settings-menu .sm-theme-profile[data-site-theme="christmas"] {
+  --bg: color-mix(in srgb, var(--christmas-cycle) 10%, #090303) !important;
+  --card: color-mix(in srgb, var(--christmas-cycle) 16%, #16090a) !important;
+  --text: color-mix(in srgb, var(--christmas-cycle) 8%, #fff4f4) !important;
+  --muted: color-mix(in srgb, var(--christmas-cycle) 18%, #d8b4b4) !important;
+  --accent: var(--christmas-cycle) !important;
+  --accent-contrast: #090303 !important;
+  --accent-dark: color-mix(in srgb, var(--christmas-cycle) 75%, #000000) !important;
+  --accent-10: color-mix(in srgb, var(--christmas-cycle) 10%, transparent) !important;
+  --accent-12: color-mix(in srgb, var(--christmas-cycle) 18%, transparent) !important;
+  --muted-border: color-mix(in srgb, var(--christmas-cycle) 28%, transparent) !important;
+  --danger: #ff6b6b !important;
+  --pattern-url: none !important;
+  --overlay: rgba(9, 3, 3, 0.8) !important;
+  --shadow-soft: rgba(0, 0, 0, 0.5) !important;
+  --shadow-strong: rgba(0, 0, 0, 0.75) !important;
+  --surface-hover: color-mix(in srgb, var(--christmas-cycle) 7%, transparent) !important;
+  --surface-inset: rgba(0, 0, 0, 0.35) !important;
+  --code-bg: #030101 !important;
+  --image-scrim: rgba(9, 3, 3, 0.8) !important;
+  --on-image: #ffffff !important;
+  --plinko-board: rgba(9, 3, 3, 0.5) !important;
+  --plinko-slot: var(--accent-dark) !important;
+  --plinko-peg: var(--accent) !important;
+  --plinko-label: var(--christmas-cycle) !important;
+  --accent-2: var(--christmas-cycle) !important;
+  --accent-3: var(--christmas-cycle) !important;
+}
+:root[data-site-theme="christmas"] {
+  /* The fade is driven by the script in Layout.astro. */
+  --christmas-cycle: #c72f3f;
+}
+:root .settings-menu .sm-theme-profile[data-site-theme="christmas"] {
+  --christmas-cycle: #c72f3f;
+  animation: christmas-color-cycle 20s ease-in-out infinite;
+}
+@keyframes christmas-color-cycle {
+  0% {
+    --christmas-cycle: #c72f3f;
+  }
+  25% {
+    --christmas-cycle: #c72f3f;
+  }
+  50% {
+    --christmas-cycle: #2fbf62;
+  }
+  75% {
+    --christmas-cycle: #2fbf62;
+  }
+  100% {
+    --christmas-cycle: #c72f3f;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root[data-site-theme="christmas"],
+  :root .settings-menu .sm-theme-profile[data-site-theme="christmas"] {
+    animation: none;
+  }
+}
+:root[data-reduced-motion="true"][data-site-theme="christmas"],
+:root[data-reduced-motion="true"] .settings-menu .sm-theme-profile[data-site-theme="christmas"] {
+  animation: none;
+}
+/* Christmas: red on black, like the Halloween seasonal theme. */
+:root[data-site-theme="christmas"] body:not(.cult-page),
+:root[data-force-theme="true"][data-site-theme="christmas"] body {
+  color-scheme: dark;
+  background-color: color-mix(in srgb, var(--christmas-cycle) 10%, #090303);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--christmas-cycle) 10%, #090303) 0%,
+    color-mix(in srgb, var(--christmas-cycle) 18%, #100506) 100%
+  );
+  background-attachment: fixed;
+}
+:is(
+    :root[data-site-theme="christmas"] body:not(.cult-page),
+    :root[data-site-theme="christmas"][data-force-theme="true"]
+  )
+  :is(h1, h2, h3, .logo) {
+  font-family: "Berkshire Swash", "Creepster", "IBM Plex Sans", cursive;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  color: var(--christmas-cycle);
+}
+:is(
+    :root[data-site-theme="christmas"] body:not(.cult-page),
+    :root[data-site-theme="christmas"][data-force-theme="true"]
+  )
+  :is(
+    .header-icon-button,
+    .menu-toggle,
+    .contact-close,
+    .music-control,
+    .sm-close,
+    .sm-theme-mode,
+    .gallery-step
+  ) {
+  color: var(--christmas-cycle) !important;
+}
+:root[data-site-theme="christmas"] body:not(.cult-page)::before,
+:root[data-force-theme="true"][data-site-theme="christmas"] body::before {
+  display: none;
+}
+:is(
+    :root[data-site-theme="christmas"] body:not(.cult-page),
+    :root[data-site-theme="christmas"][data-force-theme="true"]
+  )
+  :is(.cta, .btn, .music-play) {
+  background-image: linear-gradient(180deg, var(--christmas-cycle), var(--accent-dark));
+  border-color: var(--accent-dark);
+  color: #090303;
+}
+:is(
+    :root[data-site-theme="christmas"] body:not(.cult-page),
+    :root[data-site-theme="christmas"][data-force-theme="true"]
+  )
+  a:not(.cta):not(.btn):not(.music-play) {
+  color: var(--christmas-cycle);
+}
+:is(
+    :root[data-site-theme="christmas"] body:not(.cult-page),
+    :root[data-site-theme="christmas"][data-force-theme="true"]
+  )
+  a:not(.cta):not(.btn):not(.music-play):hover {
+  color: var(--christmas-cycle);
+  text-decoration: underline;
+}
+:root[data-site-theme="christmas"] .contact-panel .contact-overlay {
+  background: color-mix(in srgb, var(--christmas-cycle) 8%, rgba(9, 3, 3, 0.78));
+}
+:root[data-site-theme="christmas"] .contact-panel .contact-inner {
+  background: color-mix(in srgb, var(--christmas-cycle) 14%, #050302);
+  border-color: var(--christmas-cycle);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.8);
+  --text: #ffe0e4;
+  --muted: var(--christmas-cycle);
+  --accent: var(--christmas-cycle);
+  --accent-12: color-mix(in srgb, var(--christmas-cycle) 14%, transparent);
+  --muted-border: color-mix(in srgb, var(--christmas-cycle) 40%, transparent);
+  --surface-hover: color-mix(in srgb, var(--christmas-cycle) 6%, transparent);
+}
+:root[data-site-theme="christmas"] .contact-panel .contact-inner::before {
+  background: var(--christmas-cycle);
+}
+:root[data-site-theme="christmas"] {
+  /* Announcement strip colors. Any theme can set these. */
+  --announcement-info-bg: color-mix(in srgb, var(--christmas-cycle) 45%, #090303);
+  --announcement-info-text: #ffe9e9;
+  --announcement-important-bg: #e0b83a;
+  --announcement-important-text: #090303;
+}
+/* Announcement strip colors, one set per theme. */
+:root[data-site-theme="praxorian"] {
+  --announcement-info-bg: #6822b3;
+  --announcement-info-text: #ffffff;
+  --announcement-important-bg: #ffc857;
+  --announcement-important-text: #130623;
+}
+:root[data-site-theme="praxorian-light"] {
+  --announcement-info-bg: #e4d4fb;
+  --announcement-info-text: #28133c;
+  --announcement-important-bg: #b3261e;
+  --announcement-important-text: #ffffff;
+}
+:root[data-site-theme="berhian"] {
+  --announcement-info-bg: #2fa84f;
+  --announcement-info-text: #050e08;
+  --announcement-important-bg: #e0b83a;
+  --announcement-important-text: #050e08;
+}
+:root[data-site-theme="toohi-ian"] {
+  --announcement-info-bg: #7c6cff;
+  --announcement-info-text: #0b0a24;
+  --announcement-important-bg: #5cd1ff;
+  --announcement-important-text: #0b0a24;
+}
+:root[data-site-theme="macintoshing"] {
+  --announcement-info-bg: #8ccaf0;
+  --announcement-info-text: #000000;
+  --announcement-important-bg: #000000;
+  --announcement-important-text: #ffffff;
+}
+:root[data-site-theme="true-fr"] {
+  --announcement-info-bg: #13d9f2;
+  --announcement-info-text: #071011;
+  --announcement-important-bg: #ffd52a;
+  --announcement-important-text: #071011;
+}
+:root[data-site-theme="praxor-pop"] {
+  --announcement-info-bg: #ffd6ea;
+  --announcement-info-text: #2d2430;
+  --announcement-important-bg: #b9a1e8;
+  --announcement-important-text: #2d2430;
+}
+:root[data-site-theme="mr-cake"] {
+  --announcement-info-bg: #dfaa52;
+  --announcement-info-text: #2b1d0e;
+  --announcement-important-bg: #9b2c3f;
+  --announcement-important-text: #ffffff;
+}
+:root[data-site-theme="cult"] {
+  --announcement-info-bg: #3872b1;
+  --announcement-info-text: #ffffff;
+  --announcement-important-bg: #dcecff;
+  --announcement-important-text: #061326;
+}
+:root[data-site-theme="amoled"] {
+  --announcement-info-bg: #f5f5f5;
+  --announcement-info-text: #000000;
+  --announcement-important-bg: #ff5252;
+  --announcement-important-text: #000000;
+}
+:root[data-site-theme="rainbow"] {
+  --announcement-info-bg: #f5f5f7;
+  --announcement-info-text: #050505;
+  --announcement-important-bg: #ff375f;
+  --announcement-important-text: #050505;
+}
+:root[data-site-theme="matrix"] {
+  --announcement-info-bg: #12301d;
+  --announcement-info-text: #7dffa6;
+  --announcement-important-bg: #50bd73;
+  --announcement-important-text: #030907;
+}
+:root[data-site-theme="curse"] {
+  --announcement-info-bg: #2a0000;
+  --announcement-info-text: #ff6666;
+  --announcement-important-bg: #ff0000;
+  --announcement-important-text: #000000;
+}
+:root[data-site-theme="halloween"] {
+  --announcement-info-bg: #ff7518;
+  --announcement-info-text: #060303;
+  --announcement-important-bg: #5b2a86;
+  --announcement-important-text: #ffe6cf;
+}
+/* Christmas post cards: no per-card color transitions, and explicit colors. */
+:root[data-site-theme="christmas"] body .post-card {
+  transition: transform 0.18s;
+  color: var(--christmas-cycle) !important;
+}
+:root[data-site-theme="christmas"] body .post-card :is(.post-kind, .post-card-title, .post-card-footer svg) {
+  color: var(--christmas-cycle) !important;
+}
+:root[data-site-theme="christmas"] body .post-card :is(.post-card-description, time) {
+  color: var(--muted) !important;
 }
 :root[data-site-theme="toohi-ian"],
 :root[data-force-theme="true"][data-site-theme="toohi-ian"] *,
@@ -2282,4 +2537,553 @@ img.bouncy-cat.theme-cat-solid-red {
 ::selection {
   background: var(--accent);
   color: var(--accent-contrast);
+}
+
+/* Theme cursors (public/media/cursors): normal, -hover (clickable), -click (pressing), -hold (holding the reset confirm).
+   Frames 1 and 2 are swapped in by the script in Layout.astro. */
+:root[data-site-theme="christmas"] body {
+  cursor: url("/media/cursors/christmas.svg") 3 3, auto;
+}
+:root[data-site-theme="christmas"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/christmas-hover.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="christmas"] body:active,
+:root[data-site-theme="christmas"] body *:active:active {
+  cursor: url("/media/cursors/christmas-click.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="christmas"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="christmas"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/christmas-hold.svg") 3 3, progress !important;
+}
+:root[data-site-theme="curse"] body {
+  cursor: url("/media/cursors/curse.svg") 3 2, auto;
+}
+:root[data-site-theme="curse"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/curse-hover.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="curse"] body:active,
+:root[data-site-theme="curse"] body *:active:active {
+  cursor: url("/media/cursors/curse-click.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="curse"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="curse"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/curse-hold.svg") 3 2, progress !important;
+}
+:root[data-site-theme="amoled"] body {
+  cursor: url("/media/cursors/amoled.svg") 3 2, auto;
+}
+:root[data-site-theme="amoled"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/amoled-hover.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="amoled"] body:active,
+:root[data-site-theme="amoled"] body *:active:active {
+  cursor: url("/media/cursors/amoled-click.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="amoled"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="amoled"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/amoled-hold.svg") 3 2, progress !important;
+}
+:root[data-site-theme="halloween"] body {
+  cursor: url("/media/cursors/halloween.svg") 2 2, auto;
+}
+:root[data-site-theme="halloween"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/halloween-hover.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="halloween"] body:active,
+:root[data-site-theme="halloween"] body *:active:active {
+  cursor: url("/media/cursors/halloween-click.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="halloween"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="halloween"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/halloween-hold.svg") 2 2, progress !important;
+}
+:root[data-site-theme="berhian"] body {
+  cursor: url("/media/cursors/berhian.svg") 2 2, auto;
+}
+:root[data-site-theme="berhian"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/berhian-hover.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="berhian"] body:active,
+:root[data-site-theme="berhian"] body *:active:active {
+  cursor: url("/media/cursors/berhian-click.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="berhian"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="berhian"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/berhian-hold.svg") 2 2, progress !important;
+}
+:root[data-site-theme="toohi-ian"] body {
+  cursor: url("/media/cursors/toohi-ian.svg") 3 3, auto;
+}
+:root[data-site-theme="toohi-ian"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/toohi-ian-hover.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="toohi-ian"] body:active,
+:root[data-site-theme="toohi-ian"] body *:active:active {
+  cursor: url("/media/cursors/toohi-ian-click.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="toohi-ian"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="toohi-ian"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/toohi-ian-hold.svg") 3 3, progress !important;
+}
+:root[data-site-theme="macintoshing"] body {
+  cursor: url("/media/cursors/macintoshing.svg") 6 2, auto;
+}
+:root[data-site-theme="macintoshing"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/macintoshing-hover.svg") 6 2, pointer !important;
+}
+:root[data-site-theme="macintoshing"] body:active,
+:root[data-site-theme="macintoshing"] body *:active:active {
+  cursor: url("/media/cursors/macintoshing-click.svg") 6 2, pointer !important;
+}
+:root[data-site-theme="macintoshing"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="macintoshing"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/macintoshing-hold.svg") 6 2, progress !important;
+}
+:root[data-site-theme="true-fr"] body {
+  cursor: url("/media/cursors/true-fr.svg") 3 2, auto;
+}
+:root[data-site-theme="true-fr"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/true-fr-hover.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="true-fr"] body:active,
+:root[data-site-theme="true-fr"] body *:active:active {
+  cursor: url("/media/cursors/true-fr-click.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="true-fr"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="true-fr"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/true-fr-hold.svg") 3 2, progress !important;
+}
+:root[data-site-theme="praxor-pop"] body {
+  cursor: url("/media/cursors/praxor-pop.svg") 3 3, auto;
+}
+:root[data-site-theme="praxor-pop"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/praxor-pop-hover.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="praxor-pop"] body:active,
+:root[data-site-theme="praxor-pop"] body *:active:active {
+  cursor: url("/media/cursors/praxor-pop-click.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="praxor-pop"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="praxor-pop"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/praxor-pop-hold.svg") 3 3, progress !important;
+}
+:root[data-site-theme="mr-cake"] body {
+  cursor: url("/media/cursors/mr-cake.svg") 3 2, auto;
+}
+:root[data-site-theme="mr-cake"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/mr-cake-hover.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="mr-cake"] body:active,
+:root[data-site-theme="mr-cake"] body *:active:active {
+  cursor: url("/media/cursors/mr-cake-click.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="mr-cake"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="mr-cake"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/mr-cake-hold.svg") 3 2, progress !important;
+}
+:root[data-site-theme="cult"] body {
+  cursor: url("/media/cursors/cult.svg") 2 2, auto;
+}
+:root[data-site-theme="cult"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/cult-hover.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="cult"] body:active,
+:root[data-site-theme="cult"] body *:active:active {
+  cursor: url("/media/cursors/cult-click.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="cult"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="cult"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/cult-hold.svg") 2 2, progress !important;
+}
+:root[data-site-theme="matrix"] body {
+  cursor: url("/media/cursors/matrix.svg") 7 3, auto;
+}
+:root[data-site-theme="matrix"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/matrix-hover.svg") 7 3, pointer !important;
+}
+:root[data-site-theme="matrix"] body:active,
+:root[data-site-theme="matrix"] body *:active:active {
+  cursor: url("/media/cursors/matrix-click.svg") 7 3, pointer !important;
+}
+:root[data-site-theme="matrix"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="matrix"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/matrix-hold.svg") 7 3, progress !important;
+}
+:root[data-site-theme="rainbow"] body {
+  cursor: url("/media/cursors/rainbow.svg") 3 2, auto;
+}
+:root[data-site-theme="rainbow"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/rainbow-hover.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="rainbow"] body:active,
+:root[data-site-theme="rainbow"] body *:active:active {
+  cursor: url("/media/cursors/rainbow-click.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="rainbow"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="rainbow"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/rainbow-hold.svg") 3 2, progress !important;
+}
+:root[data-site-theme="christmas"][data-cursor-frame="1"] body {
+  cursor: url("/media/cursors/christmas-1.svg") 3 3, auto;
+}
+:root[data-site-theme="christmas"][data-cursor-frame="1"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/christmas-hover-1.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="christmas"][data-cursor-frame="1"] body:active,
+:root[data-site-theme="christmas"][data-cursor-frame="1"] body *:active:active {
+  cursor: url("/media/cursors/christmas-click-1.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="christmas"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="christmas"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/christmas-hold-1.svg") 3 3, progress !important;
+}
+:root[data-site-theme="curse"][data-cursor-frame="1"] body {
+  cursor: url("/media/cursors/curse-1.svg") 3 2, auto;
+}
+:root[data-site-theme="curse"][data-cursor-frame="1"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/curse-hover-1.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="curse"][data-cursor-frame="1"] body:active,
+:root[data-site-theme="curse"][data-cursor-frame="1"] body *:active:active {
+  cursor: url("/media/cursors/curse-click-1.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="curse"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="curse"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/curse-hold-1.svg") 3 2, progress !important;
+}
+:root[data-site-theme="amoled"][data-cursor-frame="1"] body {
+  cursor: url("/media/cursors/amoled-1.svg") 3 2, auto;
+}
+:root[data-site-theme="amoled"][data-cursor-frame="1"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/amoled-hover-1.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="amoled"][data-cursor-frame="1"] body:active,
+:root[data-site-theme="amoled"][data-cursor-frame="1"] body *:active:active {
+  cursor: url("/media/cursors/amoled-click-1.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="amoled"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="amoled"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/amoled-hold-1.svg") 3 2, progress !important;
+}
+:root[data-site-theme="halloween"][data-cursor-frame="1"] body {
+  cursor: url("/media/cursors/halloween-1.svg") 2 2, auto;
+}
+:root[data-site-theme="halloween"][data-cursor-frame="1"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/halloween-hover-1.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="halloween"][data-cursor-frame="1"] body:active,
+:root[data-site-theme="halloween"][data-cursor-frame="1"] body *:active:active {
+  cursor: url("/media/cursors/halloween-click-1.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="halloween"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="halloween"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/halloween-hold-1.svg") 2 2, progress !important;
+}
+:root[data-site-theme="berhian"][data-cursor-frame="1"] body {
+  cursor: url("/media/cursors/berhian-1.svg") 2 2, auto;
+}
+:root[data-site-theme="berhian"][data-cursor-frame="1"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/berhian-hover-1.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="berhian"][data-cursor-frame="1"] body:active,
+:root[data-site-theme="berhian"][data-cursor-frame="1"] body *:active:active {
+  cursor: url("/media/cursors/berhian-click-1.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="berhian"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="berhian"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/berhian-hold-1.svg") 2 2, progress !important;
+}
+:root[data-site-theme="toohi-ian"][data-cursor-frame="1"] body {
+  cursor: url("/media/cursors/toohi-ian-1.svg") 3 3, auto;
+}
+:root[data-site-theme="toohi-ian"][data-cursor-frame="1"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/toohi-ian-hover-1.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="toohi-ian"][data-cursor-frame="1"] body:active,
+:root[data-site-theme="toohi-ian"][data-cursor-frame="1"] body *:active:active {
+  cursor: url("/media/cursors/toohi-ian-click-1.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="toohi-ian"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="toohi-ian"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/toohi-ian-hold-1.svg") 3 3, progress !important;
+}
+:root[data-site-theme="macintoshing"][data-cursor-frame="1"] body {
+  cursor: url("/media/cursors/macintoshing-1.svg") 6 2, auto;
+}
+:root[data-site-theme="macintoshing"][data-cursor-frame="1"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/macintoshing-hover-1.svg") 6 2, pointer !important;
+}
+:root[data-site-theme="macintoshing"][data-cursor-frame="1"] body:active,
+:root[data-site-theme="macintoshing"][data-cursor-frame="1"] body *:active:active {
+  cursor: url("/media/cursors/macintoshing-click-1.svg") 6 2, pointer !important;
+}
+:root[data-site-theme="macintoshing"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="macintoshing"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/macintoshing-hold-1.svg") 6 2, progress !important;
+}
+:root[data-site-theme="true-fr"][data-cursor-frame="1"] body {
+  cursor: url("/media/cursors/true-fr-1.svg") 3 2, auto;
+}
+:root[data-site-theme="true-fr"][data-cursor-frame="1"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/true-fr-hover-1.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="true-fr"][data-cursor-frame="1"] body:active,
+:root[data-site-theme="true-fr"][data-cursor-frame="1"] body *:active:active {
+  cursor: url("/media/cursors/true-fr-click-1.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="true-fr"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="true-fr"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/true-fr-hold-1.svg") 3 2, progress !important;
+}
+:root[data-site-theme="praxor-pop"][data-cursor-frame="1"] body {
+  cursor: url("/media/cursors/praxor-pop-1.svg") 3 3, auto;
+}
+:root[data-site-theme="praxor-pop"][data-cursor-frame="1"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/praxor-pop-hover-1.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="praxor-pop"][data-cursor-frame="1"] body:active,
+:root[data-site-theme="praxor-pop"][data-cursor-frame="1"] body *:active:active {
+  cursor: url("/media/cursors/praxor-pop-click-1.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="praxor-pop"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="praxor-pop"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/praxor-pop-hold-1.svg") 3 3, progress !important;
+}
+:root[data-site-theme="mr-cake"][data-cursor-frame="1"] body {
+  cursor: url("/media/cursors/mr-cake-1.svg") 3 2, auto;
+}
+:root[data-site-theme="mr-cake"][data-cursor-frame="1"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/mr-cake-hover-1.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="mr-cake"][data-cursor-frame="1"] body:active,
+:root[data-site-theme="mr-cake"][data-cursor-frame="1"] body *:active:active {
+  cursor: url("/media/cursors/mr-cake-click-1.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="mr-cake"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="mr-cake"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/mr-cake-hold-1.svg") 3 2, progress !important;
+}
+:root[data-site-theme="cult"][data-cursor-frame="1"] body {
+  cursor: url("/media/cursors/cult-1.svg") 2 2, auto;
+}
+:root[data-site-theme="cult"][data-cursor-frame="1"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/cult-hover-1.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="cult"][data-cursor-frame="1"] body:active,
+:root[data-site-theme="cult"][data-cursor-frame="1"] body *:active:active {
+  cursor: url("/media/cursors/cult-click-1.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="cult"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="cult"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/cult-hold-1.svg") 2 2, progress !important;
+}
+:root[data-site-theme="matrix"][data-cursor-frame="1"] body {
+  cursor: url("/media/cursors/matrix-1.svg") 7 3, auto;
+}
+:root[data-site-theme="matrix"][data-cursor-frame="1"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/matrix-hover-1.svg") 7 3, pointer !important;
+}
+:root[data-site-theme="matrix"][data-cursor-frame="1"] body:active,
+:root[data-site-theme="matrix"][data-cursor-frame="1"] body *:active:active {
+  cursor: url("/media/cursors/matrix-click-1.svg") 7 3, pointer !important;
+}
+:root[data-site-theme="matrix"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="matrix"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/matrix-hold-1.svg") 7 3, progress !important;
+}
+:root[data-site-theme="rainbow"][data-cursor-frame="1"] body {
+  cursor: url("/media/cursors/rainbow-1.svg") 3 2, auto;
+}
+:root[data-site-theme="rainbow"][data-cursor-frame="1"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/rainbow-hover-1.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="rainbow"][data-cursor-frame="1"] body:active,
+:root[data-site-theme="rainbow"][data-cursor-frame="1"] body *:active:active {
+  cursor: url("/media/cursors/rainbow-click-1.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="rainbow"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="rainbow"][data-cursor-frame="1"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/rainbow-hold-1.svg") 3 2, progress !important;
+}
+:root[data-site-theme="christmas"][data-cursor-frame="2"] body {
+  cursor: url("/media/cursors/christmas-2.svg") 3 3, auto;
+}
+:root[data-site-theme="christmas"][data-cursor-frame="2"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/christmas-hover-2.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="christmas"][data-cursor-frame="2"] body:active,
+:root[data-site-theme="christmas"][data-cursor-frame="2"] body *:active:active {
+  cursor: url("/media/cursors/christmas-click-2.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="christmas"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="christmas"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/christmas-hold-2.svg") 3 3, progress !important;
+}
+:root[data-site-theme="curse"][data-cursor-frame="2"] body {
+  cursor: url("/media/cursors/curse-2.svg") 3 2, auto;
+}
+:root[data-site-theme="curse"][data-cursor-frame="2"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/curse-hover-2.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="curse"][data-cursor-frame="2"] body:active,
+:root[data-site-theme="curse"][data-cursor-frame="2"] body *:active:active {
+  cursor: url("/media/cursors/curse-click-2.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="curse"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="curse"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/curse-hold-2.svg") 3 2, progress !important;
+}
+:root[data-site-theme="amoled"][data-cursor-frame="2"] body {
+  cursor: url("/media/cursors/amoled-2.svg") 3 2, auto;
+}
+:root[data-site-theme="amoled"][data-cursor-frame="2"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/amoled-hover-2.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="amoled"][data-cursor-frame="2"] body:active,
+:root[data-site-theme="amoled"][data-cursor-frame="2"] body *:active:active {
+  cursor: url("/media/cursors/amoled-click-2.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="amoled"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="amoled"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/amoled-hold-2.svg") 3 2, progress !important;
+}
+:root[data-site-theme="halloween"][data-cursor-frame="2"] body {
+  cursor: url("/media/cursors/halloween-2.svg") 2 2, auto;
+}
+:root[data-site-theme="halloween"][data-cursor-frame="2"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/halloween-hover-2.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="halloween"][data-cursor-frame="2"] body:active,
+:root[data-site-theme="halloween"][data-cursor-frame="2"] body *:active:active {
+  cursor: url("/media/cursors/halloween-click-2.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="halloween"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="halloween"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/halloween-hold-2.svg") 2 2, progress !important;
+}
+:root[data-site-theme="berhian"][data-cursor-frame="2"] body {
+  cursor: url("/media/cursors/berhian-2.svg") 2 2, auto;
+}
+:root[data-site-theme="berhian"][data-cursor-frame="2"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/berhian-hover-2.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="berhian"][data-cursor-frame="2"] body:active,
+:root[data-site-theme="berhian"][data-cursor-frame="2"] body *:active:active {
+  cursor: url("/media/cursors/berhian-click-2.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="berhian"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="berhian"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/berhian-hold-2.svg") 2 2, progress !important;
+}
+:root[data-site-theme="toohi-ian"][data-cursor-frame="2"] body {
+  cursor: url("/media/cursors/toohi-ian-2.svg") 3 3, auto;
+}
+:root[data-site-theme="toohi-ian"][data-cursor-frame="2"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/toohi-ian-hover-2.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="toohi-ian"][data-cursor-frame="2"] body:active,
+:root[data-site-theme="toohi-ian"][data-cursor-frame="2"] body *:active:active {
+  cursor: url("/media/cursors/toohi-ian-click-2.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="toohi-ian"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="toohi-ian"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/toohi-ian-hold-2.svg") 3 3, progress !important;
+}
+:root[data-site-theme="macintoshing"][data-cursor-frame="2"] body {
+  cursor: url("/media/cursors/macintoshing-2.svg") 6 2, auto;
+}
+:root[data-site-theme="macintoshing"][data-cursor-frame="2"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/macintoshing-hover-2.svg") 6 2, pointer !important;
+}
+:root[data-site-theme="macintoshing"][data-cursor-frame="2"] body:active,
+:root[data-site-theme="macintoshing"][data-cursor-frame="2"] body *:active:active {
+  cursor: url("/media/cursors/macintoshing-click-2.svg") 6 2, pointer !important;
+}
+:root[data-site-theme="macintoshing"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="macintoshing"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/macintoshing-hold-2.svg") 6 2, progress !important;
+}
+:root[data-site-theme="true-fr"][data-cursor-frame="2"] body {
+  cursor: url("/media/cursors/true-fr-2.svg") 3 2, auto;
+}
+:root[data-site-theme="true-fr"][data-cursor-frame="2"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/true-fr-hover-2.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="true-fr"][data-cursor-frame="2"] body:active,
+:root[data-site-theme="true-fr"][data-cursor-frame="2"] body *:active:active {
+  cursor: url("/media/cursors/true-fr-click-2.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="true-fr"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="true-fr"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/true-fr-hold-2.svg") 3 2, progress !important;
+}
+:root[data-site-theme="praxor-pop"][data-cursor-frame="2"] body {
+  cursor: url("/media/cursors/praxor-pop-2.svg") 3 3, auto;
+}
+:root[data-site-theme="praxor-pop"][data-cursor-frame="2"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/praxor-pop-hover-2.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="praxor-pop"][data-cursor-frame="2"] body:active,
+:root[data-site-theme="praxor-pop"][data-cursor-frame="2"] body *:active:active {
+  cursor: url("/media/cursors/praxor-pop-click-2.svg") 3 3, pointer !important;
+}
+:root[data-site-theme="praxor-pop"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="praxor-pop"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/praxor-pop-hold-2.svg") 3 3, progress !important;
+}
+:root[data-site-theme="mr-cake"][data-cursor-frame="2"] body {
+  cursor: url("/media/cursors/mr-cake-2.svg") 3 2, auto;
+}
+:root[data-site-theme="mr-cake"][data-cursor-frame="2"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/mr-cake-hover-2.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="mr-cake"][data-cursor-frame="2"] body:active,
+:root[data-site-theme="mr-cake"][data-cursor-frame="2"] body *:active:active {
+  cursor: url("/media/cursors/mr-cake-click-2.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="mr-cake"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="mr-cake"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/mr-cake-hold-2.svg") 3 2, progress !important;
+}
+:root[data-site-theme="cult"][data-cursor-frame="2"] body {
+  cursor: url("/media/cursors/cult-2.svg") 2 2, auto;
+}
+:root[data-site-theme="cult"][data-cursor-frame="2"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/cult-hover-2.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="cult"][data-cursor-frame="2"] body:active,
+:root[data-site-theme="cult"][data-cursor-frame="2"] body *:active:active {
+  cursor: url("/media/cursors/cult-click-2.svg") 2 2, pointer !important;
+}
+:root[data-site-theme="cult"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="cult"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/cult-hold-2.svg") 2 2, progress !important;
+}
+:root[data-site-theme="matrix"][data-cursor-frame="2"] body {
+  cursor: url("/media/cursors/matrix-2.svg") 7 3, auto;
+}
+:root[data-site-theme="matrix"][data-cursor-frame="2"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/matrix-hover-2.svg") 7 3, pointer !important;
+}
+:root[data-site-theme="matrix"][data-cursor-frame="2"] body:active,
+:root[data-site-theme="matrix"][data-cursor-frame="2"] body *:active:active {
+  cursor: url("/media/cursors/matrix-click-2.svg") 7 3, pointer !important;
+}
+:root[data-site-theme="matrix"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="matrix"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/matrix-hold-2.svg") 7 3, progress !important;
+}
+:root[data-site-theme="rainbow"][data-cursor-frame="2"] body {
+  cursor: url("/media/cursors/rainbow-2.svg") 3 2, auto;
+}
+:root[data-site-theme="rainbow"][data-cursor-frame="2"] body :is(a[href], button:not(:disabled), [role="button"], summary, select, label, input[type="checkbox"], input[type="range"], .sm-reward-dismiss, .story-entry, .contact-row, .cat-trigger, .gallery-thumbnail, .music-progress, .music-track, .sm-toggle, .sm-theme-choice, .sm-row, .sm-switch, .history-image img, .tree-playlist, .workspace-track, .pa-frame, .reference-item) {
+  cursor: url("/media/cursors/rainbow-hover-2.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="rainbow"][data-cursor-frame="2"] body:active,
+:root[data-site-theme="rainbow"][data-cursor-frame="2"] body *:active:active {
+  cursor: url("/media/cursors/rainbow-click-2.svg") 3 2, pointer !important;
+}
+:root[data-site-theme="rainbow"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"],
+:root[data-site-theme="rainbow"][data-cursor-frame="2"] body .sm-confirm[data-holding="true"] * {
+  cursor: url("/media/cursors/rainbow-hold-2.svg") 3 2, progress !important;
 }

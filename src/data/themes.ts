@@ -275,4 +275,23 @@ export const themes: readonly ThemeDefinition[] = [
     replaces: "praxorian",
     unlockedBy: "happyHalloween",
   },
+  {
+    id: "christmas",
+    name: "Christmas",
+    mode: "dark",
+    swatch: "linear-gradient(135deg,#090303 55%,#c72f3f)",
+    preview: {
+      bg: "#090303",
+      card: "#16090a",
+      text: "#ffe9e9",
+      muted: "#d89aa0",
+      accent: "#c72f3f",
+      accentContrast: "#090303",
+      accent10: "rgba(199,47,63,.1)",
+      mutedBorder: "rgba(199,47,63,.28)",
+    },
+    season: { month: 12, startDay: 24, endDay: 26 },
+    replaces: "praxorian",
+    unlockedBy: "merryChristmas",
+  },
 ];
