@@ -9,7 +9,7 @@ export const PERMANENT_STORAGE_KEY = 'praxor:permanent-achievements';
 /** Every localStorage key holding personalised data; register new ones here so Reset Data clears them. */
 const RESETTABLE_KEYS: string[] = [STORAGE_KEY];
 export const registerResettableKey = (key: string) => { if (!RESETTABLE_KEYS.includes(key)) RESETTABLE_KEYS.push(key); };
-const VERSION = 7;
+const VERSION = 8;
 const VISIT_SESSION_KEY = 'praxor:site-visit-counted';
 
 export type ArtworkCollection = 'praxor-v1' | 'praxor-v2' | 'credits';
@@ -143,6 +143,12 @@ const migrate = (raw: Record<string, unknown>): Record<string, unknown> => {
 	if (version < 5) data = { ...data, version: 5, artworkViews: {} };
 	if (version < 6) data = { ...data, version: 6, chapterViews: {}, siteVisits: 0 };
 	if (version < 7) data = { ...data, version: 7, stats: {} };
+	if (version < 8) {
+		// Axis only had a placeholder chapter before v8, so its progress and unlock don't count.
+		const { axisChapters: _unlock, ...savedAchievements } = isRecord(data.achievements) ? data.achievements : {};
+		const { axis: _views, ...savedChapters } = isRecord(data.chapterViews) ? data.chapterViews : {};
+		data = { ...data, version: 8, achievements: savedAchievements, chapterViews: savedChapters };
+	}
 	return data;
 };
 
@@ -277,6 +283,11 @@ const save = () => {
 };
 
 const definitionOf = (id: AchievementId): AchievementDefinition => achievements[id];
+/** Chapter achievements stay hidden until their character has chapters to read. */
+const isObtainable = (id: AchievementId) => {
+	const slug = definitionOf(id).chapterCharacter;
+	return !slug || !!characters.find((character) => character.slug === slug)?.chapters?.length;
+};
 const goalOf = (definition: AchievementDefinition, total = 1): number =>
 	definition.chapterCharacter ? Math.max(characters.find((character) => character.slug === definition.chapterCharacter)?.chapters?.length ?? 0, 1)
 		: definition.derived ? Math.max(total, 1)
@@ -590,7 +601,7 @@ const progressOf = (id: AchievementId, definition: AchievementDefinition, goal: 
 
 export const getAchievements = (): AchievementView[] => {
 	const total = currentPostIds().length;
-	return (Object.keys(achievements) as AchievementId[]).map((id) => {
+	return (Object.keys(achievements) as AchievementId[]).filter(isObtainable).map((id) => {
 		const definition = definitionOf(id);
 		const goal = goalOf(definition, total);
 		const saved = getState().achievements[id];
@@ -651,7 +662,7 @@ export const unlockEverything = () => {
 	const state = getState();
 	for (const id of currentPostIds()) if (!state.visitedPosts.includes(id)) state.visitedPosts.push(id);
 	syncDerived();
-	for (const id of Object.keys(achievements) as AchievementId[]) unlockAchievement(id);
+	for (const id of (Object.keys(achievements) as AchievementId[]).filter(isObtainable)) unlockAchievement(id);
 	applySettings();
 	save();
 };

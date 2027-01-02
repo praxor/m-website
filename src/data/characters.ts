@@ -63,9 +63,6 @@ const placeholder = {
 export const characters: Character[] = [
   {
     name: 'Axis',
-    chapters: [
-      { number: 1, title: 'Story module test', date: '2026-10-03', content: 'This short chapter verifies the reusable story section.' },
-    ],
     slug: 'axis',
     group: 'main',
     quote: '"hi. i axis."',
